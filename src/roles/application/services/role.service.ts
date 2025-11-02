@@ -9,9 +9,6 @@ import { BaseSpecification } from "src/shared/infrastructure/data/specifications
 @Injectable()
 export class RoleService extends BaseService<
     RoleDto,
-    RoleDto,
-    RoleDto,
-    RoleDto,
     Role,
     number> {
     constructor(protected readonly roleRepository: RoleRepository) {

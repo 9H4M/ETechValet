@@ -9,9 +9,6 @@ import { PartnerDto } from '../dtos/partner.dto';
 @Injectable()
 export class PartnerService extends BaseService<
     PartnerDto,
-    PartnerDto,
-    PartnerDto,
-    PartnerDto,
     Partner,
     number
 > {

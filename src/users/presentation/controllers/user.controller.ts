@@ -8,14 +8,10 @@ import { LoginDto } from 'src/users/application/dtos/login.dto';
 import { JwtAuthGuard } from '../guards/jwt-auth.guard';
 import { CurrentUser } from '../decorators/current-user.decorator';
 import { ChangePasswordDto } from 'src/users/application/dtos/change-password.dto';
-import { CreateUserDto } from 'src/users/application/dtos/create-user.dto';
 
 @Controller('api/users')
 export class UsersController extends BaseController<
     UserService,
-    CreateUserDto,
-    UserDto,
-    UserDto,
     UserDto,
     User,
     number> {

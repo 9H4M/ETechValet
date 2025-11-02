@@ -1,23 +1,20 @@
 import { Injectable } from '@nestjs/common';
 import { plainToInstance } from 'class-transformer';
 import { BaseRepository } from 'src/shared/infrastructure/data/repositories/base.repository';
-import { ObjectLiteral } from 'typeorm';
+import { BaseEntity } from 'typeorm';
 import { ResultDto } from '../dtos/result.dto';
 import { PaginatedModelDto } from '../dtos/paginated.model.dto';
 import { PaginatedModel } from 'src/shared/domain/models/paginated.model';
 
 @Injectable()
 export abstract class BaseService<
-  TCreateEntityDto,
-  TGetAllEntitiesDto,
-  TGetEntityDto,
-  TUpdateEntityDto,
-  TEntity extends ObjectLiteral,
-  TPrimaryKey,
+  TEntityDto,
+  TEntity extends BaseEntity,
+  TPrimaryKey extends number | string,
 > {
   constructor(
     protected readonly repository: BaseRepository<TEntity, TPrimaryKey>
-  ) {}
+  ) { }
 
   protected map<T, U>(source: T, targetClass: new () => U): U {
     return plainToInstance(targetClass, source, {
@@ -31,9 +28,9 @@ export abstract class BaseService<
   }
 
   async create(
-    createEntityDto: TCreateEntityDto,
+    createEntityDto: TEntityDto,
     entityClass: new () => TEntity,
-  ): Promise<ResultDto<TCreateEntityDto>> {
+  ): Promise<ResultDto<TEntityDto>> {
     return this.executeServiceCall(
       `Create ${entityClass.name}`,
       async () => {
@@ -47,7 +44,7 @@ export abstract class BaseService<
   }
 
   async createRange(
-    createEntitiesDtos: TCreateEntityDto[],
+    createEntitiesDtos: TEntityDto[],
     entityClass: new () => TEntity,
   ): Promise<ResultDto<boolean>> {
     return this.executeServiceCall(
@@ -65,8 +62,8 @@ export abstract class BaseService<
   async getById(
     id: TPrimaryKey,
     entityClass: new () => TEntity,
-    getDtoClass: new () => TGetEntityDto,
-  ): Promise<ResultDto<TGetEntityDto>> {
+    getDtoClass: new () => TEntityDto,
+  ): Promise<ResultDto<TEntityDto>> {
     return this.executeServiceCall(
       `Get ${entityClass.name} by ID`,
       async () => {
@@ -83,8 +80,8 @@ export abstract class BaseService<
 
   async getAll(
     entityClass: new () => TEntity,
-    getAllDtoClass: new () => TGetAllEntitiesDto,
-  ): Promise<ResultDto<TGetAllEntitiesDto[]>> {
+    getAllDtoClass: new () => TEntityDto,
+  ): Promise<ResultDto<TEntityDto[]>> {
     return this.executeServiceCall(`Get all ${entityClass.name}`, async () => {
       const entities = await this.repository.getAllAsync();
 
@@ -95,8 +92,8 @@ export abstract class BaseService<
   async getAllPaginated(
     paginatedModelDto: PaginatedModelDto,
     entityClass: new () => TEntity,
-    getAllDtoClass: new () => TGetAllEntitiesDto,
-  ): Promise<ResultDto<TGetAllEntitiesDto[]>> {
+    getAllDtoClass: new () => TEntityDto,
+  ): Promise<ResultDto<TEntityDto[]>> {
     return this.executeServiceCall(
       `Get paginated ${entityClass.name}`,
       async () => {
@@ -111,8 +108,8 @@ export abstract class BaseService<
   async getAllFiltered<TFilterDto>(
     filterDto: TFilterDto,
     entityClass: new () => TEntity,
-    getAllDtoClass: new () => TGetAllEntitiesDto,
-  ): Promise<ResultDto<TGetAllEntitiesDto[]>> {
+    getAllDtoClass: new () => TEntityDto,
+  ): Promise<ResultDto<TEntityDto[]>> {
     return this.executeServiceCall(
       `Get filtered ${entityClass.name}`,
       async () => {
@@ -124,23 +121,23 @@ export abstract class BaseService<
   }
 
   async update(
-    updateEntityDto: TUpdateEntityDto,
+    updateEntityDto: TEntityDto,
     entityClass: new () => TEntity,
-  ): Promise<ResultDto<TUpdateEntityDto>> {
+  ): Promise<ResultDto<TEntityDto>> {
     return this.executeServiceCall(
       `Update ${entityClass.name}`,
       async () => {
         const entity = this.map(updateEntityDto, entityClass);
 
         this.repository.updateAsync(entity);
-        
+
         return updateEntityDto;
       },
     );
   }
 
   async updateRange(
-    updateEntitiesDtos: TUpdateEntityDto[],
+    updateEntitiesDtos: TEntityDto[],
     entityClass: new () => TEntity,
   ): Promise<ResultDto<boolean>> {
     return this.executeServiceCall(
@@ -158,8 +155,8 @@ export abstract class BaseService<
   async delete(
     id: TPrimaryKey,
     entityClass: new () => TEntity,
-    getDtoClass: new () => TGetEntityDto,
-  ): Promise<ResultDto<TGetEntityDto>> {
+    getDtoClass: new () => TEntityDto,
+  ): Promise<ResultDto<TEntityDto>> {
     return this.executeServiceCall(
       `Delete ${entityClass.name} by ID`,
       async () => {
@@ -171,7 +168,7 @@ export abstract class BaseService<
   }
 
   async deleteRange(
-    getAllEntitiesDtos: TGetAllEntitiesDto[],
+    getAllEntitiesDtos: TEntityDto[],
     entityClass: new () => TEntity,
   ): Promise<ResultDto<void>> {
     return this.executeServiceCall(

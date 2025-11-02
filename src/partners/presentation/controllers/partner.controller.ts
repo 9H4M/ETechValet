@@ -8,9 +8,6 @@ import { PartnerDto } from '../../application/dtos/partner.dto';
 export class PartnerController extends BaseController<
     PartnerService,
     PartnerDto,
-    PartnerDto,
-    PartnerDto,
-    PartnerDto,
     Partner,
     number
 > {

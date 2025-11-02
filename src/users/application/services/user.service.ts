@@ -2,7 +2,6 @@ import { ConflictException, Injectable, NotFoundException, UnauthorizedException
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { BaseService } from "src/shared/application/services/base.service";
-import { UserDto } from "../dtos/user.dto";
 import { User } from "src/users/domain/models/user.model";
 import { UserRepository } from "src/users/infrastructure/data/repositories/user.repository";
 import { BaseSpecification } from "src/shared/infrastructure/data/specifications/base-specification";
@@ -14,13 +13,10 @@ import { RefreshToken } from "src/users/domain/models/refresh-token.model";
 import { Role } from "src/roles/domain/models/role.model";
 import { RefreshTokenRepository } from "src/users/infrastructure/data/repositories/refresh-token.repository";
 import { LoginDto } from "../dtos/login.dto";
-import { CreateUserDto } from "../dtos/create-user.dto";
+import { UserDto } from "../dtos/user.dto";
 
 @Injectable()
 export class UserService extends BaseService<
-    CreateUserDto,
-    UserDto,
-    UserDto,
     UserDto,
     User,
     number> {
@@ -33,7 +29,7 @@ export class UserService extends BaseService<
         super(userRepository);
     }
 
-    override async create(userDto: CreateUserDto): Promise<ResultDto<CreateUserDto>> {
+    override async create(userDto: UserDto): Promise<ResultDto<UserDto>> {
         return this.executeServiceCall(
             `Create User`,
             async () => {
@@ -62,12 +58,12 @@ export class UserService extends BaseService<
                 }
 
                 const createdUser = await this.userRepository.createAsync(user);
-                return this.map(createdUser, CreateUserDto);
+                return this.map(createdUser, UserDto);
             },
         );
     }
 
-    override async createRange(createEntitiesDtos: CreateUserDto[]): Promise<ResultDto<boolean>> {
+    override async createRange(createEntitiesDtos: UserDto[]): Promise<ResultDto<boolean>> {
         return this.executeServiceCall(
             `Create multiple Users`,
             async () => {

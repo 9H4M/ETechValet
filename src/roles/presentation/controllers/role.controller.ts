@@ -8,9 +8,6 @@ import { BaseController } from "src/shared/presentation/controllers/base.control
 export class RolesController extends BaseController<
     RoleService,
     RoleDto,
-    RoleDto,
-    RoleDto,
-    RoleDto,
     Role,
     number> {
     constructor(protected roleService: RoleService) {
