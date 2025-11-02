@@ -9,11 +9,9 @@ import { BaseSpecification } from "src/shared/infrastructure/data/specifications
 import { ResultDto } from "src/shared/application/dtos/result.dto";
 import { v4 as uuidv4 } from 'uuid';
 import { ChangePasswordDto } from "../dtos/change-password.dto";
-import { UserRoleRepository } from "src/users-roles/infrastructure/data/repositories/user-role.repository";
 import { RoleRepository } from "src/roles/infrastructure/data/repositories/role.repository";
 import { RefreshToken } from "src/users/domain/models/refresh-token.model";
 import { Role } from "src/roles/domain/models/role.model";
-import { UserRole } from "src/users-roles/domain/models/user-role.model";
 import { RefreshTokenRepository } from "src/users/infrastructure/data/repositories/refresh-token.repository";
 import { LoginDto } from "../dtos/login.dto";
 import { CreateUserDto } from "../dtos/create-user.dto";
@@ -29,7 +27,6 @@ export class UserService extends BaseService<
     constructor(
         protected readonly userRepository: UserRepository,
         private readonly roleRepository: RoleRepository,
-        private readonly userRoleRepository: UserRoleRepository,
         private readonly refreshTokenRepository: RefreshTokenRepository,
         private jwtService: JwtService
     ) {
@@ -45,9 +42,7 @@ export class UserService extends BaseService<
                 const usersByEmail = await this.userRepository.getAllAsync(emailSpec);
 
                 const usernameSpec = new BaseSpecification();
-
-                usernameSpec.addCriteria(`user.userName = '${userDto.userName}'`);
-
+                usernameSpec.addCriteria(`userName = '${userDto.userName}'`);
                 const usersByUsername = await this.userRepository.getAllAsync(usernameSpec);
 
                 if (usersByEmail.length > 0 || usersByUsername.length > 0) {
@@ -55,15 +50,18 @@ export class UserService extends BaseService<
                 }
 
                 const user = this.map(userDto, User);
-
                 user.passwordHash = await bcrypt.hash(userDto.password, 10);
                 user.securityStamp = uuidv4();
 
+                // Load roles by names and assign to user
+                if (userDto.roles && userDto.roles.length > 0) {
+                    const roleSpec = new BaseSpecification();
+                    roleSpec.addCriteria(`name IN (${userDto.roles.map(name => `'${name}'`).join(',')})`);
+                    const roles = await this.roleRepository.getAllAsync(roleSpec);
+                    user.roles = roles;
+                }
+
                 const createdUser = await this.userRepository.createAsync(user);
-
-                for (let role in userDto.roles)
-                    await this.addToRole(user.id, role);
-
                 return this.map(createdUser, CreateUserDto);
             },
         );
@@ -79,10 +77,17 @@ export class UserService extends BaseService<
                     const dto = createEntitiesDtos[i];
                     entities[i].passwordHash = await bcrypt.hash(dto.password, 10);
                     entities[i].securityStamp = uuidv4();
+
+                    // Load roles for each user
+                    if (dto.roles && dto.roles.length > 0) {
+                        const roleSpec = new BaseSpecification();
+                        roleSpec.addCriteria(`name IN (${dto.roles.map(name => `'${name}'`).join(',')})`);
+                        const roles = await this.roleRepository.getAllAsync(roleSpec);
+                        entities[i].roles = roles;
+                    }
                 }
 
                 const createdEntities = await this.userRepository.createRangeAsync(entities);
-
                 return createdEntities.length === entities.length;
             },
         );
@@ -93,10 +98,8 @@ export class UserService extends BaseService<
             'Find User by Username',
             async () => {
                 const spec = new BaseSpecification();
-
                 spec.addCriteria(`userName = '${username}'`);
-                spec.addInclude('userRoles');
-                spec.addInclude('userRoles.role');
+                spec.addInclude('roles');
 
                 const users = await this.userRepository.getAllAsync(spec);
 
@@ -114,8 +117,8 @@ export class UserService extends BaseService<
             'Find User by Email',
             async () => {
                 const spec = new BaseSpecification();
-
                 spec.addCriteria(`email = '${email}'`);
+                spec.addInclude('roles');
 
                 const users = await this.userRepository.getAllAsync(spec);
 
@@ -136,12 +139,15 @@ export class UserService extends BaseService<
         return this.executeServiceCall(
             'Change User Password',
             async () => {
-                const user = await this.userRepository.getAsync(changePasswordDto.userId);
+                const spec = new BaseSpecification();
+                spec.addCriteria(`id = ${changePasswordDto.userId}`);
+                const users = await this.userRepository.getAllAsync(spec);
 
-                if (!user) {
+                if (!users || users.length === 0) {
                     throw new NotFoundException('User not found');
                 }
 
+                const user = users[0];
                 const isValid = await this.validatePassword(user, changePasswordDto.currentPassword);
 
                 if (!isValid) {
@@ -152,7 +158,6 @@ export class UserService extends BaseService<
                 user.securityStamp = uuidv4();
 
                 const updatedUser = await this.userRepository.updateAsync(user);
-
                 return this.map(updatedUser, UserDto);
             }
         );
@@ -162,10 +167,18 @@ export class UserService extends BaseService<
         return this.executeServiceCall(
             'Add User To Role',
             async () => {
+                const userSpec = new BaseSpecification();
+                userSpec.addCriteria(`id = ${userId}`);
+                userSpec.addInclude('roles');
+                const users = await this.userRepository.getAllAsync(userSpec);
+
+                if (!users || users.length === 0) {
+                    throw new NotFoundException('User not found');
+                }
+
+                const user = users[0];
                 const roleSpec = new BaseSpecification();
-
                 roleSpec.addCriteria(`name = '${roleName}'`);
-
                 const roles = await this.roleRepository.getAllAsync(roleSpec);
 
                 if (!roles || roles.length === 0) {
@@ -174,22 +187,19 @@ export class UserService extends BaseService<
 
                 const role = roles[0];
 
-                const userRoleSpec = new BaseSpecification();
-
-                userRoleSpec.addCriteria(`userId = ${userId} AND roleId = ${role.id}`);
-
-                const existingUserRoles = await this.userRoleRepository.getAllAsync(userRoleSpec);
-
-                if (existingUserRoles && existingUserRoles.length > 0) {
+                // Check if user already has this role
+                const hasRole = user.roles?.some(r => r.id === role.id);
+                if (hasRole) {
                     return;
                 }
 
-                const userRole = new UserRole();
+                // Add role to user's roles
+                if (!user.roles) {
+                    user.roles = [];
+                }
+                user.roles.push(role);
 
-                userRole.userId = userId;
-                userRole.roleId = role.id;
-
-                await this.userRoleRepository.createAsync(userRole);
+                await this.userRepository.updateAsync(user);
             }
         );
     }
@@ -198,10 +208,18 @@ export class UserService extends BaseService<
         return this.executeServiceCall(
             'Remove User From Role',
             async () => {
+                const userSpec = new BaseSpecification();
+                userSpec.addCriteria(`id = ${userId}`);
+                userSpec.addInclude('roles');
+                const users = await this.userRepository.getAllAsync(userSpec);
+
+                if (!users || users.length === 0) {
+                    throw new NotFoundException('User not found');
+                }
+
+                const user = users[0];
                 const roleSpec = new BaseSpecification();
-
                 roleSpec.addCriteria(`name = '${roleName}'`);
-
                 const roles = await this.roleRepository.getAllAsync(roleSpec);
 
                 if (!roles || roles.length === 0) {
@@ -210,14 +228,10 @@ export class UserService extends BaseService<
 
                 const role = roles[0];
 
-                const userRoleSpec = new BaseSpecification();
-
-                userRoleSpec.addCriteria(`userId = ${userId} AND roleId = ${role.id}`);
-
-                const userRoles = await this.userRoleRepository.getAllAsync(userRoleSpec);
-
-                if (userRoles && userRoles.length > 0) {
-                    await this.userRoleRepository.deleteAsync(userRoles[0].id);
+                // Remove role from user's roles
+                if (user.roles) {
+                    user.roles = user.roles.filter(r => r.id !== role.id);
+                    await this.userRepository.updateAsync(user);
                 }
             }
         );
@@ -228,10 +242,8 @@ export class UserService extends BaseService<
             'Get User Roles',
             async () => {
                 const spec = new BaseSpecification();
-
                 spec.addCriteria(`id = ${userId}`);
-                spec.addInclude('userRoles');
-                spec.addInclude('userRoles.role');
+                spec.addInclude('roles');
 
                 const users = await this.userRepository.getAllAsync(spec);
 
@@ -240,8 +252,7 @@ export class UserService extends BaseService<
                 }
 
                 const user = users[0];
-
-                return user?.userRoles?.map(ur => ur.role.name) || [];
+                return user.roles?.map(role => role.name) || [];
             }
         );
     }
@@ -265,14 +276,16 @@ export class UserService extends BaseService<
         return this.executeServiceCall(
             'Update Security Stamp',
             async () => {
-                const user = await this.userRepository.getAsync(userId);
+                const spec = new BaseSpecification();
+                spec.addCriteria(`id = ${userId}`);
+                const users = await this.userRepository.getAllAsync(spec);
 
-                if (!user) {
+                if (!users || users.length === 0) {
                     throw new NotFoundException('User not found');
                 }
 
+                const user = users[0];
                 user.securityStamp = uuidv4();
-
                 await this.userRepository.updateAsync(user);
             }
         );
@@ -309,12 +322,15 @@ export class UserService extends BaseService<
         return this.executeServiceCall(
             'Reset User Access Failed Count',
             async () => {
-                const user = await this.userRepository.getAsync(userId);
+                const spec = new BaseSpecification();
+                spec.addCriteria(`id = ${userId}`);
+                const users = await this.userRepository.getAllAsync(spec);
 
-                if (!user) {
+                if (!users || users.length === 0) {
                     throw new NotFoundException('User not found');
                 }
 
+                const user = users[0];
                 user.accessFailedCount = 0;
                 user.lockoutEnd = null!;
 
@@ -328,11 +344,8 @@ export class UserService extends BaseService<
             'Login',
             async () => {
                 const spec = new BaseSpecification();
-
-                spec.addCriteria(`user.userName = '${loginDto.userName}'`);
-
-                spec.addInclude('userRoles');
-                spec.addInclude('userRoles.role');
+                spec.addCriteria(`userName = '${loginDto.userName}'`);
+                spec.addInclude('roles');
 
                 const users = await this.userRepository.getAllAsync(spec);
 
@@ -350,13 +363,12 @@ export class UserService extends BaseService<
 
                 if (!isPasswordValid) {
                     await this.accessFailed(user);
-
                     throw new UnauthorizedException('Invalid credentials');
                 }
 
                 await this.resetAccessFailedCount(user.id);
 
-                const roles = user.userRoles?.map(ur => ur.role.name) || [];
+                const roles = user.roles?.map(role => role.name) || [];
                 const payload = {
                     username: user.userName,
                     sub: user.id,
@@ -379,18 +391,15 @@ export class UserService extends BaseService<
     async createRefreshToken(userId: number): Promise<string> {
         const token = uuidv4();
         const expiresAt = new Date();
-
         expiresAt.setDate(expiresAt.getDate() + 7);
 
         const refreshToken = new RefreshToken();
-
         refreshToken.userId = userId;
         refreshToken.token = token;
         refreshToken.expiresAt = expiresAt;
         refreshToken.isRevoked = false;
 
         await this.refreshTokenRepository.createAsync(refreshToken);
-
         return token;
     }
 
@@ -399,7 +408,6 @@ export class UserService extends BaseService<
             'Validate Refresh Token',
             async () => {
                 const spec = new BaseSpecification();
-
                 spec.addCriteria(`token = '${token}'`);
 
                 const tokens = await this.refreshTokenRepository.getAllAsync(spec);
@@ -434,16 +442,20 @@ export class UserService extends BaseService<
                 }
 
                 const refreshToken = tokenResult.data;
-                const user = await this.userRepository.getAsync(refreshToken.userId);
 
-                if (!user) {
+                const userSpec = new BaseSpecification();
+                userSpec.addCriteria(`id = ${refreshToken.userId}`);
+                userSpec.addInclude('roles');
+                const users = await this.userRepository.getAllAsync(userSpec);
+
+                if (!users || users.length === 0) {
                     throw new UnauthorizedException('User not found');
                 }
 
+                const user = users[0];
                 await this.revokeRefreshToken(oldRefreshToken);
 
-                const rolesResult = await this.getUserRoles(user.id);
-                const roles = rolesResult.data || [];
+                const roles = user.roles?.map(role => role.name) || [];
                 const payload = {
                     username: user.userName,
                     sub: user.id,
@@ -486,7 +498,6 @@ export class UserService extends BaseService<
             'Logout',
             async () => {
                 await this.revokeRefreshToken(refreshToken);
-
                 return { message: 'Logged out successfully' };
             }
         );

@@ -1,7 +1,7 @@
 import { BaseModel } from '../../../shared/domain/models/base-model';
-import { Entity, Column, OneToMany } from 'typeorm';
+import { Entity, Column, OneToMany, ManyToMany } from 'typeorm';
 import { RoleClaim } from './role-claim.model';
-import { UserRole } from '../../../users-roles/domain/models/user-role.model';
+import { User } from 'src/users/domain/models/user.model';
 
 @Entity()
 export class Role extends BaseModel<number> {
@@ -11,8 +11,8 @@ export class Role extends BaseModel<number> {
     @Column()
     normalizedName: string;
 
-    @OneToMany(() => UserRole, userRole => userRole.role)
-    userRoles: UserRole[];
+    @ManyToMany(() => User, user => user.roles)
+    users: User[];
 
     @OneToMany(() => RoleClaim, roleClaim => roleClaim.role)
     roleClaims: RoleClaim[];

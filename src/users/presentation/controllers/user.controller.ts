@@ -23,7 +23,6 @@ export class UsersController extends BaseController<
         super(userService);
     }
 
-
     @Public()
     @Post('login')
     async login(@Body() loginDto: LoginDto) {

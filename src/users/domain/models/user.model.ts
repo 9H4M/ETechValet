@@ -1,8 +1,8 @@
 import { BaseModel } from "../../../shared/domain/models/base-model";
-import { Column, CreateDateColumn, Entity, OneToMany, UpdateDateColumn } from "typeorm";
-import { UserRole } from "../../../users-roles/domain/models/user-role.model";
+import { Column, CreateDateColumn, Entity, ManyToMany, OneToMany, UpdateDateColumn } from "typeorm";
 import { UserClaim } from "./user-claim.model";
 import { Exclude } from "class-transformer";
+import { Role } from "src/roles/domain/models/role.model";
 
 @Entity()
 export class User extends BaseModel<number> {
@@ -47,8 +47,9 @@ export class User extends BaseModel<number> {
     @UpdateDateColumn()
     updatedAt: Date;
 
-    @OneToMany(() => UserRole, userRole => userRole.user)
-    userRoles: UserRole[];
+    @ManyToMany(() => Role, role => role.users)
+    roles: Role[];
+
 
     @OneToMany(() => UserClaim, userClaim => userClaim.user)
     userClaims: UserClaim[];

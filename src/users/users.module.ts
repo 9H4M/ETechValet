@@ -4,7 +4,6 @@ import { UserRepository } from './infrastructure/data/repositories/user.reposito
 import { UserService } from './application/services/user.service';
 import { RefreshTokenRepository } from './infrastructure/data/repositories/refresh-token.repository';
 import { RolesModule } from 'src/roles/roles.module';
-import { UsersRolesModule } from 'src/users-roles/users-roles.module';
 import { JwtModule } from '@nestjs/jwt';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { User } from './domain/models/user.model';
@@ -16,7 +15,6 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
   imports: [
     TypeOrmModule.forFeature([User, UserClaim, RefreshToken]),
     RolesModule,
-    UsersRolesModule,
     ConfigModule,
     JwtModule.registerAsync({
       imports: [ConfigModule],

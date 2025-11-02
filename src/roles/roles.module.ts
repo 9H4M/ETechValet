@@ -7,7 +7,7 @@ import { Role } from "./domain/models/role.model";
 import { TypeOrmModule } from "@nestjs/typeorm";
 
 @Module({
-    imports:[TypeOrmModule.forFeature([Role, RoleClaim])],
+    imports: [TypeOrmModule.forFeature([Role, RoleClaim])],
     controllers: [RolesController],
     providers: [RoleRepository, RoleService],
     exports: [RoleRepository]
