@@ -14,7 +14,7 @@ export class Transaction extends BaseModel<string> {
     clientName?: string;
 
     @Column()
-    clientNumber: number
+    clientNumber: string
 
     @ManyToOne(() => Gate, gate => gate.transactions)
     gate: Gate
