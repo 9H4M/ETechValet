@@ -8,9 +8,19 @@ import { RolesModule } from './roles/roles.module';
 import { PassportModule } from '@nestjs/passport';
 import { JwtModule } from '@nestjs/jwt';
 import { ConfigModule } from '@nestjs/config';
+import { TicketsModule } from './tickets/ticket.module';
+import { TransactionsModule } from './transactions/transaction.module';
+import { GatesModule } from './gates/gate.module';
+import { SitesModule } from './sites/site.module';
+import { PaymentModule } from './payment/payment.module';
+import { AttachmentsModule } from './attachments/attachment.module';
 
 @Module({
   imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+      envFilePath: '.env',
+    }),
     TypeOrmModule.forRoot({
       type: 'postgres',
       host: 'localhost',
@@ -23,13 +33,15 @@ import { ConfigModule } from '@nestjs/config';
       migrationsRun: true
     }),
     PassportModule,
-    ConfigModule.forRoot({
-      isGlobal: true,
-      envFilePath: '.env',
-    }),
     PartnersModule,
     UsersModule,
     RolesModule,
+    TicketsModule,
+    TransactionsModule,
+    GatesModule,
+    SitesModule,
+    PaymentModule,
+    AttachmentsModule
   ],
   controllers: [AppController],
   providers: [AppService],

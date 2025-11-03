@@ -10,7 +10,8 @@ import {
 import { ResultDto } from '../../application/dtos/result.dto';
 import { PaginatedModelDto } from '../../application/dtos/paginated.model.dto';
 import { BaseService } from '../../application/services/base.service';
-import { BaseEntity } from 'typeorm';
+import { BaseModelDto } from 'src/shared/application/dtos/base-model.dto';
+import { BaseModel } from 'src/shared/domain/models/base-model';
 
 @Controller()
 export abstract class BaseController<
@@ -19,8 +20,8 @@ export abstract class BaseController<
         TEntity,
         TPrimaryKey
     >,
-    TEntityDto,
-    TEntity extends BaseEntity,
+    TEntityDto extends BaseModelDto<TPrimaryKey>,
+    TEntity extends BaseModel<TPrimaryKey>,
     TPrimaryKey extends number | string
 > {
     constructor(protected readonly service: TService) { }

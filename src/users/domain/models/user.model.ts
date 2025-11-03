@@ -3,6 +3,7 @@ import { Column, CreateDateColumn, Entity, ManyToMany, OneToMany, UpdateDateColu
 import { UserClaim } from "./user-claim.model";
 import { Exclude } from "class-transformer";
 import { Role } from "src/roles/domain/models/role.model";
+import { Ticket } from "src/tickets/domain/models/ticket.model";
 
 @Entity()
 export class User extends BaseModel<number> {
@@ -49,6 +50,9 @@ export class User extends BaseModel<number> {
 
     @ManyToMany(() => Role, role => role.users)
     roles: Role[];
+
+    @OneToMany(() => Ticket, ticket => ticket.user)
+    tickets: Ticket[]
 
 
     @OneToMany(() => UserClaim, userClaim => userClaim.user)

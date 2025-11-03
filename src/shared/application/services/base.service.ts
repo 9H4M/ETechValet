@@ -5,11 +5,13 @@ import { BaseEntity } from 'typeorm';
 import { ResultDto } from '../dtos/result.dto';
 import { PaginatedModelDto } from '../dtos/paginated.model.dto';
 import { PaginatedModel } from 'src/shared/domain/models/paginated.model';
+import { BaseModel } from 'src/shared/domain/models/base-model';
+import { BaseModelDto } from '../dtos/base-model.dto';
 
 @Injectable()
 export abstract class BaseService<
-  TEntityDto,
-  TEntity extends BaseEntity,
+  TEntityDto extends BaseModelDto<TPrimaryKey>,
+  TEntity extends BaseModel<TPrimaryKey>,
   TPrimaryKey extends number | string,
 > {
   constructor(

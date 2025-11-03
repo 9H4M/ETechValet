@@ -9,12 +9,12 @@ export const dataSourceOptions: DataSourceOptions = {
   database: process.env.DB_NAME || 'ETechValet',
   entities: [
     'src/**/*.model.ts',
-    '!src/**/base.model.ts', 
+    '!src/**/base.model.ts',
   ],
   migrations: ['src/shared/infrastructure/data/migrations/*.ts'],
   migrationsTableName: 'migrations',
   migrationsRun: false,
-  synchronize: false,
+  synchronize: true,
   logging: process.env.NODE_ENV === 'development',
 };
 

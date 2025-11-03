@@ -1,12 +1,13 @@
 import { Repository, DataSource, SelectQueryBuilder } from 'typeorm';
-import type { EntityTarget, ObjectLiteral } from 'typeorm';
+import type { DeepPartial, EntityTarget, ObjectLiteral } from 'typeorm';
 import { Injectable } from '@nestjs/common';
 import { QueryableFilterUtil } from '../filters/queryable-filter.util';
 import { PaginatedModel } from 'src/shared/domain/models/paginated.model';
 import { BaseSpecification } from '../specifications/base-specification';
+import { BaseModel } from 'src/shared/domain/models/base-model';
 
 @Injectable()
-export class BaseRepository<TEntity extends ObjectLiteral, TPrimaryKey> {
+export class BaseRepository<TEntity extends BaseModel<TPrimaryKey>, TPrimaryKey> {
   private readonly repository: Repository<TEntity>;
 
   constructor(
@@ -16,11 +17,11 @@ export class BaseRepository<TEntity extends ObjectLiteral, TPrimaryKey> {
     this.repository = this.dataSource.getRepository(entity);
   }
 
-  async createAsync(entity: TEntity): Promise<TEntity> {
+  async createAsync(entity: DeepPartial<TEntity>): Promise<TEntity> {
     return this.repository.save(entity);
   }
 
-  async createRangeAsync(entities: TEntity[]): Promise<TEntity[]> {
+  async createRangeAsync(entities: DeepPartial<TEntity>[]): Promise<TEntity[]> {
     return this.repository.save(entities);
   }
 

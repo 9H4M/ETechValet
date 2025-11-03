@@ -3,6 +3,7 @@ import { Column, Entity, ManyToOne, OneToMany } from "typeorm";
 import { GateType } from "../enums/gate-type.enum";
 import { Site } from "src/sites/domain/models/site.model";
 import { Payment } from "src/payment/domain/models/payment.model";
+import { Transaction } from "src/transactions/domain/models/transaction.model";
 
 @Entity('gates')
 export class Gate extends BaseModel<number> {
@@ -26,6 +27,9 @@ export class Gate extends BaseModel<number> {
 
     @OneToMany(() => Payment, payment => payment.gate)
     payments: Payment[] // Per Client Type
+
+    @OneToMany(() => Transaction, transaction => transaction.gate)
+    transactions: Transaction[]
 
     @Column({ default: true })
     active: boolean

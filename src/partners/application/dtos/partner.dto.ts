@@ -1,4 +1,6 @@
-export class PartnerDto {
+import { BaseModelDto } from "src/shared/application/dtos/base-model.dto";
+
+export class PartnerDto extends BaseModelDto<number> {
     name: string;
     partnerId: string;
     sitesNumber: boolean;
