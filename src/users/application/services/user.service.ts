@@ -10,7 +10,6 @@ import { v4 as uuidv4 } from 'uuid';
 import { ChangePasswordDto } from "../dtos/change-password.dto";
 import { RoleRepository } from "src/roles/infrastructure/data/repositories/role.repository";
 import { RefreshToken } from "src/users/domain/models/refresh-token.model";
-import { Role } from "src/roles/domain/models/role.model";
 import { RefreshTokenRepository } from "src/users/infrastructure/data/repositories/refresh-token.repository";
 import { LoginDto } from "../dtos/login.dto";
 import { UserDto } from "../dtos/user.dto";
@@ -38,7 +37,7 @@ export class UserService extends BaseService<
                 const usersByEmail = await this.userRepository.getAllAsync(emailSpec);
 
                 const usernameSpec = new BaseSpecification();
-                usernameSpec.addCriteria(`userName = '${userDto.userName}'`);
+                usernameSpec.addCriteria(`"userName" = '${userDto.userName}'`);
                 const usersByUsername = await this.userRepository.getAllAsync(usernameSpec);
 
                 if (usersByEmail.length > 0 || usersByUsername.length > 0) {
