@@ -10,12 +10,16 @@ import { User } from './domain/models/user.model';
 import { UserClaim } from './domain/models/user-claim.model';
 import { RefreshToken } from './domain/models/refresh-token.model';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { PassportModule } from '@nestjs/passport';
+import { JwtStrategy } from './infrastructure/strategies/jwt.strategy';
+import { JwtAuthGuard } from './presentation/guards/jwt-auth.guard';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([User, UserClaim, RefreshToken]),
     RolesModule,
     ConfigModule,
+    PassportModule,
     JwtModule.registerAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
@@ -30,7 +34,9 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
   providers: [
     UserRepository,
     RefreshTokenRepository,
-    UserService
+    UserService,
+    JwtStrategy,
+    JwtAuthGuard
   ]
 })
 export class UsersModule { }
