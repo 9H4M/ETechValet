@@ -4,7 +4,7 @@ import { Site } from "src/sites/domain/models/site.model";
 import { Ticket } from "src/tickets/domain/models/ticket.model";
 import { Column, CreateDateColumn, Entity, ManyToOne, OneToMany, OneToOne, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
 
-@Entity('transactions')
+@Entity('transaction')
 export class Transaction extends BaseModel<string> {
 
     @PrimaryGeneratedColumn('uuid')
@@ -24,7 +24,7 @@ export class Transaction extends BaseModel<string> {
 
     @OneToMany(() => Ticket, ticket => ticket.transaction, {
         cascade: true,
-        eager: false // Don't eager load all tickets by default
+        eager: true // Don't eager load all tickets by default
     })
     tickets: Ticket[];
 

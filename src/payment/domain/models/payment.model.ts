@@ -3,7 +3,7 @@ import { BaseModel } from "src/shared/domain/models/base-model";
 import { Column, Entity, ManyToOne } from "typeorm";
 import { CustomerType } from "../enum/customer-type.enum";
 
-@Entity('payments')
+@Entity('payment')
 export class Payment extends BaseModel<number> {
     @ManyToOne(() => Gate, gate => gate.payments, { onDelete: 'CASCADE' })
     gate: Gate;

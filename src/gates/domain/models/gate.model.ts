@@ -5,7 +5,7 @@ import { Site } from "src/sites/domain/models/site.model";
 import { Payment } from "src/payment/domain/models/payment.model";
 import { Transaction } from "src/transactions/domain/models/transaction.model";
 
-@Entity('gates')
+@Entity('gate')
 export class Gate extends BaseModel<number> {
     @Column()
     name: string;

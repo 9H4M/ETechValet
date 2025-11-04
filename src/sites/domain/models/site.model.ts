@@ -3,7 +3,7 @@ import { BaseModel } from "src/shared/domain/models/base-model";
 import { Transaction } from "src/transactions/domain/models/transaction.model";
 import { Column, Entity, OneToMany } from "typeorm";
 
-@Entity('sites')
+@Entity('site')
 export class Site extends BaseModel<number> {
     @Column()
     name: string;
