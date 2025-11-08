@@ -8,14 +8,14 @@ export class Site extends BaseModel<number> {
     @Column()
     name: string;
 
-    @Column({ type: "int" })
-    numberOfGates: number;
+    get numberOfGates(): number {
+        return this.gates?.length || 0;
+    }
+    @Column()
+    city: string
 
     @Column()
-    City: string
-
-    @Column()
-    Address: String
+    address: string
 
     @OneToMany(() => Gate, gate => gate.site)
     gates: Gate[]
@@ -23,6 +23,6 @@ export class Site extends BaseModel<number> {
     @OneToMany(() => Transaction, transaction => transaction.site)
     transactions: Transaction[]
 
-    @Column()
+    @Column({ default: true })
     active: boolean
 }

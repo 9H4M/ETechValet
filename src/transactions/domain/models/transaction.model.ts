@@ -3,6 +3,8 @@ import { BaseModel } from "src/shared/domain/models/base-model";
 import { Site } from "src/sites/domain/models/site.model";
 import { Ticket } from "src/tickets/domain/models/ticket.model";
 import { Column, CreateDateColumn, Entity, ManyToOne, OneToMany, OneToOne, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
+import { PaymentType } from "../enum/payment-type.enum";
+import { TicketStatus } from "src/tickets/domain/enums/ticket-status.enum";
 
 @Entity('transaction')
 export class Transaction extends BaseModel<string> {
@@ -16,7 +18,11 @@ export class Transaction extends BaseModel<string> {
     @Column()
     clientNumber: string
 
-    @ManyToOne(() => Gate, gate => gate.transactions)
+    get active(): boolean {
+        return this.pickupTicket.status != TicketStatus.CANCELLED && this.recallTicket.status in [TicketStatus.PENDING, TicketStatus.IN_PROGRESS]
+    }
+
+    @ManyToOne(() => Gate, gate => gate.transactions, { eager: true })
     gate: Gate
 
     @ManyToOne(() => Site, site => site.transactions)
@@ -24,7 +30,7 @@ export class Transaction extends BaseModel<string> {
 
     @OneToMany(() => Ticket, ticket => ticket.transaction, {
         cascade: true,
-        eager: true // Don't eager load all tickets by default
+        eager: true
     })
     tickets: Ticket[];
 
@@ -50,6 +56,12 @@ export class Transaction extends BaseModel<string> {
 
     @Column()
     vehicleColor: string
+
+    @Column({ nullable: true })
+    paymentType: PaymentType
+
+    @Column({ nullable: true })
+    amount: number
 
     @CreateDateColumn()
     createdAt: Date;

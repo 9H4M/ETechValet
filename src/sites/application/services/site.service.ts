@@ -13,6 +13,6 @@ export class SiteService extends BaseService<
     number
 > {
     constructor(protected readonly siteRepository: SiteRepository) {
-        super(siteRepository);
+        super(siteRepository, ['gates']);
     }
 }

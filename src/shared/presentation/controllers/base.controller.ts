@@ -5,15 +5,18 @@ import {
     Get,
     Param,
     Post,
-    Put
+    Put,
+    UseGuards
 } from '@nestjs/common';
 import { ResultDto } from '../../application/dtos/result.dto';
 import { PaginatedModelDto } from '../../application/dtos/paginated.model.dto';
 import { BaseService } from '../../application/services/base.service';
 import { BaseModelDto } from 'src/shared/application/dtos/base-model.dto';
 import { BaseModel } from 'src/shared/domain/models/base-model';
+import { JwtAuthGuard } from 'src/users/presentation/guards/jwt-auth.guard';
 
 @Controller()
+// @UseGuards(JwtAuthGuard)
 export abstract class BaseController<
     TService extends BaseService<
         TEntityDto,

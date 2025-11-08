@@ -339,7 +339,7 @@ export class UserService extends BaseService<
             'Login',
             async () => {
                 const spec = new BaseSpecification();
-                spec.addCriteria(`userName = '${loginDto.userName}'`);
+                spec.addCriteria(`"userName" = '${loginDto.userName}'`);
                 spec.addInclude('roles');
 
                 const users = await this.userRepository.getAllAsync(spec);

@@ -1,12 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { plainToInstance } from 'class-transformer';
 import { BaseRepository } from 'src/shared/infrastructure/data/repositories/base.repository';
-import { BaseEntity } from 'typeorm';
 import { ResultDto } from '../dtos/result.dto';
 import { PaginatedModelDto } from '../dtos/paginated.model.dto';
 import { PaginatedModel } from 'src/shared/domain/models/paginated.model';
 import { BaseModel } from 'src/shared/domain/models/base-model';
 import { BaseModelDto } from '../dtos/base-model.dto';
+import { BaseSpecification } from 'src/shared/infrastructure/data/specifications/base-specification';
 
 @Injectable()
 export abstract class BaseService<
@@ -15,7 +15,8 @@ export abstract class BaseService<
   TPrimaryKey extends number | string,
 > {
   constructor(
-    protected readonly repository: BaseRepository<TEntity, TPrimaryKey>
+    protected readonly repository: BaseRepository<TEntity, TPrimaryKey>,
+    private readonly defaultIncludes: string[] = [],
   ) { }
 
   protected map<T, U>(source: T, targetClass: new () => U): U {
@@ -27,6 +28,14 @@ export abstract class BaseService<
 
   protected mapArray<T, U>(sources: T[], targetClass: new () => U): U[] {
     return sources.map((source) => this.map(source, targetClass));
+  }
+
+  protected getDefaultSpec(includes: string[] = []): BaseSpecification {
+    const spec = new BaseSpecification();
+    for (const include of this.defaultIncludes) {
+      spec.addInclude(include);
+    }
+    return spec;
   }
 
   async create(
@@ -69,7 +78,7 @@ export abstract class BaseService<
     return this.executeServiceCall(
       `Get ${entityClass.name} by ID`,
       async () => {
-        const entity = await this.repository.getAsync(id);
+        const entity = await this.repository.getAsync(id, this.getDefaultSpec());
 
         if (!entity) {
           throw new Error(`${entityClass.name} with id ${id} not found`);
@@ -85,7 +94,7 @@ export abstract class BaseService<
     getAllDtoClass: new () => TEntityDto,
   ): Promise<ResultDto<TEntityDto[]>> {
     return this.executeServiceCall(`Get all ${entityClass.name}`, async () => {
-      const entities = await this.repository.getAllAsync();
+      const entities = await this.repository.getAllAsync(this.getDefaultSpec());
 
       return this.mapArray(entities, getAllDtoClass);
     });
@@ -100,7 +109,7 @@ export abstract class BaseService<
       `Get paginated ${entityClass.name}`,
       async () => {
         const paginatedModel = this.map(paginatedModelDto, PaginatedModel);
-        const entities = await this.repository.getAllPaginatedAsync(paginatedModel);
+        const entities = await this.repository.getAllPaginatedAsync(paginatedModel, this.getDefaultSpec());
 
         return this.mapArray(entities, getAllDtoClass);
       },
@@ -115,7 +124,7 @@ export abstract class BaseService<
     return this.executeServiceCall(
       `Get filtered ${entityClass.name}`,
       async () => {
-        const entities = await this.repository.getAllFilteredAsync(filterDto);
+        const entities = await this.repository.getAllFilteredAsync(filterDto, this.getDefaultSpec());
 
         return this.mapArray(entities, getAllDtoClass);
       },

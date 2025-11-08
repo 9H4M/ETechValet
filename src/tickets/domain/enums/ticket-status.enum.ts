@@ -1,6 +1,6 @@
 export enum TicketStatus {
-    PENDING = 'Pending',
-    IN_PROGRESS = 'In Progress',
-    DELIVERED = 'Delivered',
-    CANCELLED = 'Cancelled'
+    PENDING = 'pending',
+    IN_PROGRESS = 'in_progress',
+    DELIVERED = 'delivered',
+    CANCELLED = 'cancelled'
 }

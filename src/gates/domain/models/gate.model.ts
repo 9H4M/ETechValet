@@ -1,11 +1,12 @@
-import { BaseModel } from "src/shared/domain/models/base-model";
-import { Column, Entity, ManyToOne, OneToMany } from "typeorm";
 import { GateType } from "../enums/gate-type.enum";
 import { Site } from "src/sites/domain/models/site.model";
+import { BaseModel } from "src/shared/domain/models/base-model";
 import { Payment } from "src/payment/domain/models/payment.model";
+import { Column, Entity, ManyToOne, OneToMany, Unique } from "typeorm";
 import { Transaction } from "src/transactions/domain/models/transaction.model";
 
 @Entity('gate')
+@Unique("UQ_site_name", ['site', 'name'])
 export class Gate extends BaseModel<number> {
     @Column()
     name: string;
@@ -16,13 +17,7 @@ export class Gate extends BaseModel<number> {
     })
     type: GateType;
 
-    @Column()
-    City: string
-
-    @Column()
-    Address: String
-
-    @ManyToOne(() => Site, site => site.gates)
+    @ManyToOne(() => Site, site => site.gates, { "nullable": false })
     site: Site
 
     @OneToMany(() => Payment, payment => payment.gate)
